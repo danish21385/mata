@@ -1,0 +1,11 @@
+groups:
+  - name: default
+    rules:
+      - alert: ContainerUnhealthy
+        expr: docker_healthcheck{state="unhealthy"} == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container is unhealthy"
+          description: "Container {{ $labels.name }} is unhealthy on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."

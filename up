@@ -1,0 +1,29 @@
+#!/bin/bash
+
+set -e
+
+# THIS SCRIPT MUST BE EXECUTED FROM THE EXACT DIRECTORY IT IS IN
+SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+CURRENTDIR="$(pwd)"
+if [ "$SCRIPTDIR" != "$CURRENTDIR" ]; then
+  echo "Error: The 'up' script must be executed from its directory: $SCRIPTDIR"
+  echo "Hint - try:"
+  echo "  cd $SCRIPTDIR"
+  echo "  ./up"
+  exit 1
+fi
+
+# Generate .env file
+tools/generate-env.sh
+
+# Generate Prometheus discoverable target files
+tools/prometheus/generate-prometheus-targets.sh
+
+# Generate Grafana provisioned dashboards
+tools/grafana/generate-grafana-dashboards.sh
+
+# Generate Alertmanager configuration
+tools/alertmanager/generate-alertmanager-config.py .env conf/alertmanager.yaml
+
+# Run the docker-compose command
+docker compose up -d --remove-orphans

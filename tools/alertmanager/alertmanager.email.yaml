@@ -1,0 +1,10 @@
+# NOTE! This is not a full valid alertmanager configuration
+# but just a template snippet to be plugged.
+email_configs:
+  - to: '' # will be filled by tooling script
+    headers:
+      From: '' # will be filled by tooling script
+      Subject: "[MATA] Alert: {{ .CommonAnnotations.summary }}"
+    text: "{{ range .Alerts }}{{ .Annotations.description }}\r\n\r\n{{ end }}"
+    # Set html to empty string for plain text to be picked up
+    html: ""

@@ -1,0 +1,37 @@
+
+
+groups:
+  # Rules for alerting on memory issues
+  - name: memory
+    rules:
+
+      # Linux kernel killed process due to OOM because of low host memory or hitting container mem_limit
+      - alert: OperatingSystemKilledProcessDueToMemory
+        expr: |
+          count_over_time(
+            {{job="journal"} 
+            | keep geovs_environment, geovs_hub_id 
+            |= `oom_reaper: reaped process` [1h]
+          ) >= 1
+        labels:
+          severity: warning
+          log_issue_type: error
+        annotations:
+          summary: "Operating system terminated process due to exceeding memory limits. Check restarting containers."
+          description: "{{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }} is low on memory and has terminated processes {{ $value }} times in the last hour."
+
+
+      # When the JVM hard exist dues to running out of heap memory.
+      - alert: TerminatingOnOutOfMemoryError
+        expr: |
+          count_over_time(
+            {compose_project="geovs", language="java", level="OTHER"} 
+              | keep container_name, geovs_environment, geovs_hub_id 
+              |= `Terminating due to java.lang.OutOfMemoryError: Java heap space` [1h]   
+          )
+        labels:
+          severity: warning
+          log_issue_type: error
+        annotations:
+          summary: "Container running out of java heap memory"
+          description: "{{ $labels.container_name }} has run out of Java Heap memory {{ $value }} times in the latest hour on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}"

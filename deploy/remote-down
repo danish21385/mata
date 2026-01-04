@@ -1,0 +1,12 @@
+#!/bin/bash
+
+SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+BASEDIR=$(dirname "$SCRIPTDIR")
+
+SSH_USER=srtadmin
+TARGET_HOST=$1
+WORKING_DIR=/opt/mata
+
+source $BASEDIR/tools/ssh-options
+
+ssh $SSH_OPTS $SSH_USER@$TARGET_HOST "cd $WORKING_DIR; ./down"

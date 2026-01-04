@@ -1,0 +1,119 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Currently firing MATA alerts",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 9,
+        "x": 0,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "Please check open jiras before opening new Issues: [Open Environmental Alerts](https://srt-marine.atlassian.net/issues/?filter=28281), when raising new jiras add the \"environmentIssue\" label.\n\nBefore raising issues for \"ContainerRestarting\" type alerts please: \n  \n  1. Check the [service logs](/explore?schemaVersion=1&panes=%7B%22ryp%22:%7B%22datasource%22:%22MataLoki%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22expr%22:%22%7Bgeovs_environment%3D%5C%22${environment}%5C%22,%20level%3D%5C%22ERROR%5C%22,%20compose_service%3D%5C%22SELECT%5C%22%7D%20%7C%3D%20%60%60%22,%22queryType%22:%22range%22,%22datasource%22:%7B%22type%22:%22loki%22,%22uid%22:%22MataLoki%22%7D,%22editorMode%22:%22builder%22%7D%5D,%22range%22:%7B%22from%22:%22now-1h%22,%22to%22:%22now%22%7D%7D%7D&orgId=1) and include any obvious errors being reported\n  2. Check for OOM errors using the [OOM Detective](/d/OomDetective/oom-detective) note any OOM events corisponding to the restart time.\n\nProviding added context helps developers quickly diagnose issues.\n\n\n",
+        "mode": "markdown"
+      },
+      "pluginVersion": "11.3.0",
+      "title": "Overview of Environment Alerts",
+      "type": "text"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 30,
+        "w": 22,
+        "x": 0,
+        "y": 7
+      },
+      "id": 2,
+      "options": {
+        "alertInstanceLabelFilter": "{geovs_environment=\"$environment\"}",
+        "alertName": "",
+        "dashboardAlerts": false,
+        "groupBy": [],
+        "groupMode": "default",
+        "maxItems": 20,
+        "sortOrder": 1,
+        "stateFilter": {
+          "error": true,
+          "firing": true,
+          "noData": false,
+          "normal": false,
+          "pending": false
+        },
+        "viewMode": "list"
+      },
+      "pluginVersion": "11.3.0",
+      "title": "Firing Alerts for $environment",
+      "transparent": true,
+      "type": "alertlist"
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 40,
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "definition": "label_values(process_uptime_seconds,geovs_environment)",
+        "description": "The GeoVS Environment",
+        "includeAll": false,
+        "label": "Environment",
+        "name": "environment",
+        "options": [],
+        "query": {
+          "query": "label_values(process_uptime_seconds,geovs_environment)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "",
+  "title": "Firing environment alerts",
+  "uid": "FirringAlerts",
+  "weekStart": ""
+}

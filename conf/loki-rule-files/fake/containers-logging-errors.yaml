@@ -1,0 +1,42 @@
+# Currently firing alerts when errors/exceptions are greater than 100 (Java) or 0 (Python). Ideally
+# these should not be hardcoded but rather configurable parameters.
+# This will be done as a future improvement.
+groups:
+  - name: ContainersLoggingErrors
+    rules:
+      # Java services having logged more than 100 ERROR-level lines in the last hour
+      - alert: ContainersLoggingErrors
+        expr: count_over_time({compose_project="geovs", language="java", level="ERROR"} |keep container_name, geovs_environment, geovs_hub_id [1h]) > 100
+        labels:
+          severity: warning
+          log_issue_type: error
+        annotations:
+          summary: "Containers Logging Errors"
+          description: "{{ $labels.container_name }} has logged {{ $value }} errors in the latest hour on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}"
+      # Java services having logged more than 100 Exceptions in the last hour
+      - alert: ContainersLoggingErrors
+        expr: count_over_time({compose_project="geovs", language="java"} |keep container_name, geovs_environment, geovs_hub_id |~ `(?i)exception` [1h]) > 100
+        labels:
+          severity: warning
+          log_issue_type: exception
+        annotations:
+          summary: "Containers Logging Errors"
+          description: "{{ $labels.container_name }} has logged {{ $value }} exceptions  in the latest hour on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}"
+      # Python services having logged any errors in the last hour
+      - alert: ContainersLoggingErrors
+        expr: count_over_time({compose_project="geovs", language="python"} |keep container_name, geovs_environment, geovs_hub_id |~ `(?i)error` [1h])
+        labels:
+          severity: warning
+          log_issue_type: error
+        annotations:
+          summary: "Containers Logging Errors"
+          description: "{{ $labels.container_name }} has logged {{ $value }} errors in the latest hour on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}"
+      # Python services having logged any exceptions in the last hour
+      - alert: ContainersLoggingErrors
+        expr: count_over_time({compose_project="geovs", language="python"} |keep container_name, geovs_environment, geovs_hub_id |~ `(?i)exception` [1h])
+        labels:
+          severity: warning
+          log_issue_type: exception
+        annotations:
+          summary: "Containers Logging Errors"
+          description: "{{ $labels.container_name }} has logged {{ $value }} exceptions  in the latest hour on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}"

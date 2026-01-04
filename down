@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# Generate .env file
+tools/generate-env.sh
+
+# Run the docker-compose command
+docker compose down --remove-orphans

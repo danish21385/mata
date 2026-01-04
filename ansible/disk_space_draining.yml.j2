@@ -1,0 +1,33 @@
+groups:
+  - name: {{ alert_group_name }}
+    rules:
+      - alert: {{ alert_name }}
+        expr: >
+          node_filesystem_free_bytes{device!="{{ filesystem_excluded_device }}"}
+          /
+          (node_filesystem_size_bytes{device!="{{ filesystem_excluded_device }}"})
+          < {{ disk_free_ratio_threshold }}
+        for: {{ alert_for_duration }}
+        labels:
+          severity: {{ alert_severity }}
+        annotations:
+          summary: "{{ alert_summary }}"
+          description: "Disk {{ '{{' }} $labels.mountpoint {{ '}}' }} has fallen under {{ disk_free_ratio_threshold | float * 100 }}% on {{ '{{' }} $labels.geovs_environment {{ '}}' }} {{ '{{' }} $labels.geovs_hub_id {{ '}}' }}."
+
+
+---
+#multiple threshold
+
+groups:
+- name: default
+  rules:
+  - alert: DiskSpaceDraining_{{ server_name }}
+    expr: node_filesystem_free_bytes{device!="{{ filesystem_excluded_device }}", instance="{{ server_name }}" }
+          / node_filesystem_size_bytes{device!="{{ filesystem_excluded_device }}", instance="{{ server_name }}"} 
+          < {{ threshold }}
+    for: {{ alert_for }}
+    labels:
+      severity: {{ alert_severity }}
+    annotations:
+      summary: "{{ alert_summary }}"
+      description: "Disk {{ '{{' }} $labels.mountpoint {{ '}}' }} on {{ server_name }} has fallen under {{ threshold | float * 100 }}%."

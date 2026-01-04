@@ -1,0 +1,10 @@
+groups:
+  - name: default
+    rules:
+      - alert: RabbitQueuesGrowing
+        expr: (avg_over_time(rabbitmq_detailed_queue_messages[10m])) > 10000 and (avg_over_time(rabbitmq_detailed_queue_messages[10m]))/(avg_over_time(rabbitmq_detailed_queue_messages[30m])) > 1.1
+        labels:
+          severity: warning
+        annotations:
+          summary: "Rabbit Queue Growing"
+          description: "Queue {{ $labels.queue }} is growing quickly on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."

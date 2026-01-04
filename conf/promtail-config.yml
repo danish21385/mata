@@ -1,0 +1,31 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: logs
+    static_configs:
+    - targets:
+        - localhost
+      labels:
+        job: logs
+        geovs_hub_id: "${PUBLIC_HOSTNAME}"
+        geovs_environment: MATA
+        __path__: /var/log/**/*{log,err}
+        stream: stdout
+  - job_name: journal
+    journal:
+      path: /var/log/journal
+      labels:
+        job: journal
+        geovs_hub_id: "${PUBLIC_HOSTNAME}"
+        geovs_environment: MATA
+    relabel_configs:
+      - source_labels: ['__journal__systemd_unit']
+        target_label: 'unit'

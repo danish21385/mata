@@ -1,0 +1,30 @@
+- name: Generate Prometheus alert rules
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - vars/disk_alerts.yaml
+  
+
+  tasks:
+    - name: Generate Disk Space Draining alert rule
+      template:
+        src: disk_space_draining.yml.j2
+        dest: /etc/prometheus/rules/disk_space_draining.yml
+
+
+--- 
+
+#multiple threshold
+
+
+- name: Generate disk alert rules per server
+  template:
+    src: disk_space_draining.yml.j2
+    dest: "/etc/prometheus/rules/disk_{{ item.key }}.yml"
+  loop: "{{ disk_alerts | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    server_name: "{{ item.key }}"
+    threshold: "{{ item.value.threshold }}"
+    alert_for: "{{ item.value.alert_for }}"

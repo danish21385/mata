@@ -1,0 +1,23 @@
+rule_files:
+  - ../disk-consumption.yml
+
+tests:
+  - name: FallingUnder20PerCent
+    interval: 5m
+    input_series:
+      - series: node_filesystem_free_bytes{geovs_environment="Abbie", geovs_hub_id="NDC-1", mountpoint="/var/lib/mysql"}
+        values: 20 20 19x36
+      - series: node_filesystem_size_bytes{geovs_environment="Abbie", geovs_hub_id="NDC-1", mountpoint="/var/lib/mysql"}
+        values: 100x36
+    alert_rule_test:
+      - alertname: DiskSpaceDraining
+        eval_time: 70m
+        exp_alerts:
+          - exp_labels:
+              geovs_environment: Abbie
+              geovs_hub_id: NDC-1
+              mountpoint: /var/lib/mysql
+              severity: warning
+            exp_annotations:
+              summary: Disk Space Draining
+              description: Disk /var/lib/mysql has fallen under 20% on Abbie NDC-1.

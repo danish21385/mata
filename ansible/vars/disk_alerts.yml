@@ -1,0 +1,30 @@
+alert_group_name: default
+alert_name: DiskSpaceDraining
+
+filesystem_excluded_device: lxcfs
+
+disk_free_ratio_threshold: 0.2
+alert_for_duration: 1h
+
+alert_severity: warning
+alert_summary: Disk Space Draining
+
+
+---
+
+#multiple threshold
+
+disk_alerts:
+  mars:
+    threshold: 0.2
+    alert_for: 1h
+  saturn:
+    threshold: 0.15
+    alert_for: 30m
+  earth:
+    threshold: 0.1
+    alert_for: 45m
+
+alert_severity: warning
+alert_summary: Disk Space Draining
+filesystem_excluded_device: lxcfs

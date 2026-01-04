@@ -1,0 +1,246 @@
+name: "mata" # exposed for interpolation as COMPOSE_PROJECT_NAME
+
+x-logging:
+  &default-logging
+  # https://grafana.com/docs/loki/latest/send-data/docker-driver/
+  driver: loki
+  options:
+    loki-url: http://localhost:3100/loki/api/v1/push
+    # Log batch options
+    mode: non-blocking
+    max-buffer-size: 4m
+    loki-retries: 5
+    loki-batch-size: 400
+    loki-timeout: 10s
+    loki-max-backoff: 1s
+    # Roll when the log gets to this size
+    max-size: 10m
+    # Keep this many old versions
+    max-file: 10
+    # How to label container data
+    loki-external-labels: job=${COMPOSE_PROJECT_NAME},geovs_environment=MATA,geovs_hub_id=${PUBLIC_HOSTNAME},container_name={{.Name}}
+
+services:
+
+  prometheus:
+    image: ${DOCKER_REGISTRY}prom/prometheus:${MATA_PROMETHEUS_IMAGE_TAG:-latest}
+    command: 
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
+      ### Don't uncomment! This is just a reminder for how to turn debug on.
+      # - "--log.level=debug"
+
+      # Permit tempo to push metrics to prometheus
+      - "--web.enable-remote-write-receiver"
+      - "--enable-feature=native-histograms"
+    ports:
+      - ${MATA_PROMETHEUS_PORT:-9090}:9090/tcp
+    mem_limit: ${MATA_PROMETHEUS_MEM_LIMIT}
+    volumes:
+      - ./conf/prometheus-config.yml:/etc/prometheus/prometheus.yml
+      - ./conf/prometheus-rule-files:/etc/prometheus/rule-files
+      - prometheus-store:/prometheus
+      - prometheus-targets:/etc/prometheus/file_sd
+    logging:
+      <<: *default-logging
+    secrets:
+      - ca.crt
+
+  grafana:
+    image: ${DOCKER_REGISTRY}grafana/grafana:${MATA_GRAFANA_IMAGE_TAG:-latest}
+    ports:
+      - 3000:3000/tcp
+      - 80:3000/tcp
+    environment:
+      # Fix link generation
+      GF_SERVER_DOMAIN: ${PUBLIC_HOSTNAME}
+      GF_SERVER_ROOT_URL: http://${PUBLIC_HOSTNAME}
+      MATA_GRAFANA_DS_PROMETHEUS_URL: ${MATA_GRAFANA_DS_PROMETHEUS_URL}
+      MATA_LOKI_PORT: ${MATA_LOKI_PORT}
+      PROMETHEUS_VERSION: ${MATA_PROMETHEUS_IMAGE_TAG}
+      GF_USERS_VIEWERS_CAN_EDIT: ${MATA_GRAFANA_USERS_VIEWERS_CAN_EDIT:-false}
+    volumes:
+      - ./tools/grafana/icons:/usr/share/grafana/public/img/icons/marker
+      - ./conf/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
+      - ./conf/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - grafana-dashboards:/etc/grafana/provisioned-dashboards
+      - grafana-db:/var/lib/grafana
+    logging:
+      <<: *default-logging
+
+  pyroscope:
+    image: ${DOCKER_REGISTRY}grafana/pyroscope:${MATA_PYROSCOPE_IMAGE_TAG:-latest}
+    ports:
+      - "0.0.0.0:4040:4040"
+    volumes:
+      - pyroscope:/data
+    command:
+      - '-pyroscopedb.data-path=/data'
+    logging:
+      <<: *default-logging
+    profiles:
+      - TRACES
+
+  tempo:
+    image: ${DOCKER_REGISTRY}grafana/tempo:${MATA_TEMPO_IMAGE_TAG:-latest}
+    command: [ "-config.file=/etc/tempo.yml" ]
+    volumes:
+      - ./conf/tempo.yml:/etc/tempo.yml
+      - tempo:/var/tempo
+    ports:
+      - "0.0.0.0:3200:3200"
+      - "0.0.0.0:4317:4317"  # otlp grpc
+      - "0.0.0.0:4318:4318"  # otlp http
+    logging:
+      <<: *default-logging
+    profiles:
+      - TRACES
+
+  loki:
+    image: ${DOCKER_REGISTRY}grafana/loki:${LOKI_IMAGE_TAG:?Loki tag not set}
+    volumes:
+      - loki:/loki
+      - ./conf/loki-config.yaml:/etc/loki/local-config.yaml
+      - ./conf/loki-rule-files:/etc/loki/rule-files
+    ports:
+      - 3100:3100
+    environment:
+      INGESTION_RATE_MB: ${MATA_LOKI_INGESTION_RATE_MB:-4}
+      RETENTION_PERIOD: ${MATA_LOKI_RETENTION_PERIOD:-2160h} # 90 days
+    command: -config.file=/etc/loki/local-config.yaml -config.expand-env=true
+    logging:
+      <<: *default-logging
+
+  promtail:
+    image: ${DOCKER_REGISTRY}grafana/promtail:${PROMTAIL_IMAGE_TAG:?Promtail tag not set}
+    volumes:
+      - logs:/var/log:ro
+      - ./conf/promtail-config.yml:/etc/promtail/config.yml
+    command:
+      - "--config.file=/etc/promtail/config.yml"
+      - "--config.expand-env=true"
+    ports:
+      - 9080:9080/tcp
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME}
+    logging:
+      <<: *default-logging
+    
+  node-exporter:
+    image: ${DOCKER_REGISTRY}prom/node-exporter:${NODE_EXPORTER_IMAGE_TAG:?Node Exporter tag not set}
+    command:
+      - '--path.rootfs=/host'
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+    logging:
+      <<: *default-logging
+
+  cadvisor:
+    image: ${DOCKER_REGISTRY}cadvisor/cadvisor:${CADVISOR_IMAGE_TAG:?cAdvisor tag not set}
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    ports:
+      - 9199:8080/tcp
+    command:
+      - "--housekeeping_interval=30s"
+      - "--docker_only=true"
+      - "--enable_metrics=cpu,memory"
+    privileged: true
+    devices:
+      - /dev/kmsg
+    logging:
+      <<: *default-logging
+
+  mata-http-discoverer:
+    image: ${DOCKER_REGISTRY}mata/mata-http-discoverer:${MATA_HTTP_DISCOVERER:?http discoverer tag not set}
+    restart: unless-stopped
+    logging:
+      <<: *default-logging
+    volumes:
+      - /san/mata/http-discoverer.json:/app/config.json
+      - logs:/mnt/logs
+  
+  alertmanager:
+    image: ${DOCKER_REGISTRY}prom/alertmanager:${MATA_ALERTMANAGER_IMAGE_TAG:?Alertmanager tag not set}
+    ports:
+      - 9093:9093/tcp
+    volumes:
+      - alertmanager:/alertmanager
+      - ./conf/alertmanager.yaml:/etc/alertmanager/alertmanager.yml
+      - ./conf/email_password.txt:/etc/alertmanager/email_password.txt
+    logging:
+      <<: *default-logging
+  
+  postfix:
+    image: ${DOCKER_REGISTRY}boky/postfix:${MATA_POSTFIX_IMAGE_TAG:?Postfix tag not set}
+    ports:
+      - 1587:587/tcp
+    environment:
+      ALLOWED_SENDER_DOMAINS: ${MATA_DOMAIN:?Domain not set}
+    logging:
+      <<: *default-logging
+    profiles:
+      - EMAIL
+
+
+secrets:
+  ca.crt:
+    file: ${TLS_CA_FILE:?CA file not set}
+
+volumes:
+  grafana-dashboards:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/grafana-dashboard-config'
+  grafana-db:
+  prometheus-store:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/prometheusdata'
+  prometheus-targets:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/prometheus-target-config'
+  loki:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/loki'
+  alertmanager:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/alertmanager'
+  logs:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/var/log'
+  pyroscope:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/pyroscope'
+  tempo:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/san/mata/tempo'

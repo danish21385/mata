@@ -1,0 +1,183 @@
+{
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "description": "How to develop Grafana dashboards within MATA",
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 0,
+    "links": [],
+    "liveNow": false,
+    "panels": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "MataPrometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "dark-green",
+                  "value": null
+                },
+                {
+                  "color": "#EAB839",
+                  "value": 0.75
+                },
+                {
+                  "color": "red",
+                  "value": 0.9
+                }
+              ]
+            },
+            "unit": "percentunit"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 17,
+          "x": 0,
+          "y": 0
+        },
+        "id": 1,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "center",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "value_and_name"
+        },
+        "pluginVersion": "10.1.5",
+        "repeat": "hubid",
+        "repeatDirection": "v",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "MataPrometheus"
+            },
+            "disableTextWrap": false,
+            "editorMode": "code",
+            "expr": "(node_filesystem_size_bytes{geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\"}-node_filesystem_free_bytes{geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\"}) / on(geovs_environment,geovs_hub_id,mountpoint) node_filesystem_size_bytes{geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\"} > .01",
+            "fullMetaSearch": false,
+            "includeNullMetadata": true,
+            "instant": false,
+            "legendFormat": "{{mountpoint}}",
+            "range": true,
+            "refId": "A",
+            "useBackend": false
+          }
+        ],
+        "title": "$hubid",
+        "type": "stat"
+      }
+    ],
+    "refresh": "",
+    "schemaVersion": 38,
+    "style": "dark",
+    "tags": [],
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "selected": false,
+            "text": "Abbie",
+            "value": "Abbie"
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "MataPrometheus"
+          },
+          "definition": "label_values(process_uptime_seconds,geovs_environment)",
+          "description": "The GeoVS Environment",
+          "hide": 0,
+          "includeAll": false,
+          "label": "Environment",
+          "multi": false,
+          "name": "environment",
+          "options": [],
+          "query": {
+            "query": "label_values(process_uptime_seconds,geovs_environment)",
+            "refId": "PrometheusVariableQueryEditor-VariableQuery"
+          },
+          "refresh": 2,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        },
+        {
+          "current": {
+            "selected": true,
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "MataPrometheus"
+          },
+          "definition": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+          "description": "GeoVS Hub that is producing metrics relevant to this dashboard",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Hub ID",
+          "multi": true,
+          "name": "hubid",
+          "options": [],
+          "query": {
+            "query": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+            "refId": "PrometheusVariableQueryEditor-VariableQuery"
+          },
+          "refresh": 2,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timepicker": {
+      "hidden": true
+    },
+    "timezone": "",
+    "title": "Cluster disk usage",
+    "uid": "DiskUsage",
+    "version": 8,
+    "weekStart": ""
+  }

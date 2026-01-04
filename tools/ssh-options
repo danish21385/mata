@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Sourced by remote-up and remote-down
+# Just adds the variables SSH_OPTS to the current shell
+
+# Configure SSH and SCP options
+SSH_OPTS="-o StrictHostKeyChecking=no"
+if [ ! -z "$SSH_KEY" ]
+then
+  # This is for Jenkins
+  echo "Using private key $SSH_KEY"
+  SSH_OPTS+=" -i $SSH_KEY"
+fi

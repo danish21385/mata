@@ -1,0 +1,13 @@
+groups:
+  - name: default
+    rules:
+      # Absolute 20% threshold for all
+      - alert: DiskSpaceDraining
+        expr: node_filesystem_free_bytes{device!="lxcfs"} / (node_filesystem_size_bytes{device!="lxcfs"}) < 0.2
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk Space Draining"
+          description: "Disk {{ $labels.mountpoint }} has fallen under 20% on
+            {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."

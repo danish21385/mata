@@ -1,0 +1,11 @@
+groups:
+  - name: default
+    rules:
+      - alert: ContainersRestarting
+        expr: increase(docker_restarts_total[24h]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Containers Restarting"
+          description: "Container {{ $labels.name }} has restarted {{ printf \"%.0f\" $value }} times
+            in the past 24 hours on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."

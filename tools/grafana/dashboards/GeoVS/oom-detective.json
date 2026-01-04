@@ -1,0 +1,345 @@
+{
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "description": "Detects OOM Killer events",
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 0,
+    "links": [],
+    "liveNow": false,
+    "panels": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "MataPrometheus"
+        },
+        "description": "Shows a count across all monitored devices",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "inspect": false
+            },
+            "decimals": 0,
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 11,
+          "x": 0,
+          "y": 0
+        },
+        "id": 2,
+        "options": {
+          "cellHeight": "sm",
+          "footer": {
+            "countRows": false,
+            "fields": "",
+            "reducer": [
+              "sum"
+            ],
+            "show": false
+          },
+          "showHeader": true,
+          "sortBy": [
+            {
+              "desc": true,
+              "displayName": "OOM Events in period"
+            }
+          ]
+        },
+        "pluginVersion": "10.1.5",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "MataPrometheus"
+            },
+            "editorMode": "code",
+            "exemplar": false,
+            "expr": "delta(node_vmstat_oom_kill[$__range]) ",
+            "format": "table",
+            "instant": true,
+            "legendFormat": "__auto",
+            "range": false,
+            "refId": "A"
+          }
+        ],
+        "title": "Top OOMing Hosts",
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "geovs_environment": false,
+                "geovs_host": false,
+                "geovs_hub_role": true,
+                "geovs_pool": true,
+                "geovs_site": true,
+                "instance": true,
+                "job": true
+              },
+              "indexByName": {
+                "Time": 0,
+                "Value": 9,
+                "geovs_environment": 2,
+                "geovs_host": 1,
+                "geovs_hub_id": 3,
+                "geovs_hub_role": 4,
+                "geovs_pool": 5,
+                "geovs_site": 6,
+                "instance": 7,
+                "job": 8
+              },
+              "renameByName": {
+                "Value": "OOM Events in period",
+                "geovs_environment": "Environment",
+                "geovs_host": "Hostname",
+                "geovs_hub_id": "HUB ID",
+                "geovs_hub_role": ""
+              }
+            }
+          }
+        ],
+        "transparent": true,
+        "type": "table"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "MataPrometheus"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 9,
+          "x": 12,
+          "y": 0
+        },
+        "id": 3,
+        "options": {
+          "code": {
+            "language": "plaintext",
+            "showLineNumbers": false,
+            "showMiniMap": false
+          },
+          "content": "This dashboard is designed to expose OOM Killer (Out Of Memor Killer) events and highlight the associated docker container.\n\nTo the left is the leader board for the OOM killer across *all* hosts monitored by this instance in the specified time period.\n\nBelow shows a timeline, the orange rectangles display when a container is marked as restarting, the red rectangles time periods where a OOM Killed event occured. \nUsers should compare the starting times with container to determine which containers were killed and when.",
+          "mode": "markdown"
+        },
+        "pluginVersion": "10.1.5",
+        "title": "Instructions",
+        "transparent": true,
+        "type": "text"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "MataPrometheus"
+        },
+        "description": "Displays a time line for restarting containers and when OOM events occur. It can indicate that a container has been killed by the OOM killer",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "custom": {
+              "fillOpacity": 70,
+              "hideFrom": {
+                "legend": false,
+                "tooltip": false,
+                "viz": false
+              },
+              "insertNulls": false,
+              "lineWidth": 2,
+              "spanNulls": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "orange",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "OOM Events"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "dark-red",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 23,
+          "w": 23,
+          "x": 0,
+          "y": 7
+        },
+        "id": 1,
+        "options": {
+          "alignValue": "left",
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": false
+          },
+          "mergeValues": true,
+          "rowHeight": 0.9,
+          "showValue": "never",
+          "tooltip": {
+            "mode": "single",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "MataPrometheus"
+            },
+            "editorMode": "code",
+            "expr": "sum(docker_healthcheck{state=\"starting\", geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\"}) by (name) > 0",
+            "instant": false,
+            "legendFormat": "Container restart {{name}}",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "MataPrometheus"
+            },
+            "editorMode": "code",
+            "expr": "rate(node_vmstat_oom_kill{ geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\"}[5m]) > 0",
+            "hide": false,
+            "instant": false,
+            "legendFormat": "OOM Events",
+            "range": true,
+            "refId": "B"
+          }
+        ],
+        "title": "Container restarts and OOM events",
+        "transparent": true,
+        "type": "state-timeline"
+      }
+    ],
+    "refresh": "",
+    "schemaVersion": 38,
+    "style": "dark",
+    "tags": [],
+    "templating": {
+      "list": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "MataPrometheus"
+          },
+          "definition": "label_values(process_uptime_seconds,geovs_environment)",
+          "description": "The GeoVS Environment",
+          "hide": 0,
+          "includeAll": false,
+          "label": "Environment",
+          "multi": false,
+          "name": "environment",
+          "options": [],
+          "query": {
+            "query": "label_values(process_uptime_seconds,geovs_environment)",
+            "refId": "PrometheusVariableQueryEditor-VariableQuery"
+          },
+          "refresh": 2,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "MataPrometheus"
+          },
+          "definition": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+          "description": "GeoVS Hub that is producing metrics relevant to this dashboard",
+          "hide": 0,
+          "includeAll": false,
+          "label": "Hub ID",
+          "multi": false,
+          "name": "hubid",
+          "options": [],
+          "query": {
+            "query": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+            "refId": "PrometheusVariableQueryEditor-VariableQuery"
+          },
+          "refresh": 2,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timepicker": {
+      "hidden": false
+    },
+    "timezone": "",
+    "title": "OOM Detective",
+    "uid": "OomDetective",
+    "version": 6,
+    "weekStart": ""
+  }

@@ -1,0 +1,24 @@
+rule_files:
+  - ../rabbit-queues-growing.yml
+
+evaluation_interval: 1m
+
+tests:
+  # Test 1
+  - name: Rising more than 10%
+    interval: 1m
+    input_series:
+      - series: rabbitmq_detailed_queue_messages{geovs_environment="Abbie", geovs_hub_id="NDC-1", queue="Raw AIS Queue"}
+        values: 10000x40 15000x10
+    alert_rule_test:
+      - alertname: RabbitQueuesGrowing
+        eval_time: 50m
+        exp_alerts:
+          - exp_labels:
+              geovs_environment: Abbie
+              geovs_hub_id: NDC-1
+              queue: Raw AIS Queue
+              severity: warning
+            exp_annotations:
+              summary: Rabbit Queue Growing
+              description: Queue Raw AIS Queue is growing quickly on Abbie NDC-1.

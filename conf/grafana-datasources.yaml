@@ -1,0 +1,107 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://${MATA_GRAFANA_DS_PROMETHEUS_URL}
+    orgId: 1
+    uid: MataPrometheus
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      manageAlerts: true
+      prometheuysType: Prometheus
+      prometheusVersion: ${PROMETHEUS_VERSION}
+      cacheLevel: 'High'
+      disableRecordingRules: false
+    version: 1
+    editable: false
+
+  - name: Loki
+    type: loki
+    access: proxy
+    orgId: 1
+    uid: MataLoki
+    url: http://loki:${MATA_LOKI_PORT}
+    basicAuth: false
+    isDefault: false
+    version: 1
+    editable: false
+
+  - name: TestData
+    type: testdata
+    uid: MataTestData
+    orgId: 1
+
+  - name: Pyroscope
+    uid: MataPyroscope
+    type: grafana-pyroscope-datasource
+    url: http://pyroscope:4040
+    jsonData:
+      minStep: '15s'
+
+  - name: Tempo
+    type: tempo
+    uid: MataTempo
+    url: http://tempo:3200
+    #access: proxy
+    #basicAuth: false
+    jsonData:
+      tracesToLogsV2:
+        
+        # Field with an internal link pointing to a logs data source in Grafana.
+        # datasourceUid value must match the uid value of the logs data source.
+        datasourceUid: 'MataLoki'
+        spanStartTimeShift: '-1h'
+        spanEndTimeShift: '1h'
+        customQuery: true
+        query: '{geovs_environment="$${__span.tags.geovs_environment}", compose_service="$${__span.tags.geovs_service}", geovs_hub_id="$${__span.tags.geovs_hub_id}"} |= `traceid="$${__span.traceId}"`'
+
+
+      tracesToMetrics:
+        datasourceUid: 'MataPrometheus'
+        spanStartTimeShift: '1h'
+        spanEndTimeShift: '-1h'
+
+        # Describe how to link prometheus and tempo
+        tags: 
+          - key: geovs_service
+            value: geovs_service
+          - key: geovs_hub_id
+            value: geovs_hub_id
+          - key: geovs_environment
+            value: geovs_environment
+        
+        queries:
+          - name: 'Sample query'
+            query: 'sum(rate(traces_spanmetrics_latency_bucket{$$__tags}[5m]))'
+
+      # Link traces to profiling information
+      tracesToProfiles:
+        # TODO: GVC-13571 Get this working properly
+        datasourceUid: 'MataPyroscope'
+        tags: 
+          - key: geovs_service
+            value: geovs_service
+          - key: geovs_hub_id
+            value: geovs_hub_id
+          - key: geovs_environment
+            value: geovs_environment
+        profileTypeId: 'process_cpu-cpu'
+        
+      serviceMap:
+        datasourceUid: 'MataPrometheus'
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+      traceQuery:
+        timeShiftEnabled: true
+        spanStartTimeShift: '1h'
+        spanEndTimeShift: '-1h'
+      spanBar:
+        type: 'Tag'
+        tag: 'http.path'
+      streamingEnabled:
+        search: true

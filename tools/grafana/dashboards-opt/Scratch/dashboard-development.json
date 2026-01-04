@@ -1,0 +1,132 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "How to develop Grafana dashboards within MATA",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "MataPrometheus"
+      },
+      "description": "A guide to MATA dashboard development.",
+      "gridPos": {
+        "h": 13,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# MATA Dashboard Development\n\n## TL;DR\n\n1. Clone this dashboard (preferably by exporting the JSON and reimporting it). This way you get the\n   standard variables (which are _mandatory_) for free.\n2. You are now editing your new dashboard.\n3. **[Optional]** Go to your variable definitions and optionally change the metric used to find the\n   label values. This will not (and should not) change anything, but experienced MATAers might feel\n   a specific metric more appropriate in the context of the dashboard they are developing.\n4. This template only contains a **Text** panel. Delete it, and add as many more appropriate panels\n   as you need (e.g. Time Series, Bar Charts, Histograms, etc).\n5. Every PromQL query **must be filtered on `environment` and `hubid` variables**.\n6. Once you are happy with your dashboard, export its JSON to a JSON file in your local MATA\n   repository (under `tools/grafana/dashboards/<appropriate-folder>`).\n7. Remove the `id` field (if it exists).\n8. Add a human-readable `uid` field (respect the CamelCase conventions – see other dashboard JSON\n   files).\n9. Commit, push, open the Pull Request, ask for a peer review, merge, deploy. Usual stuff.\n\n## Dashboard Scratchpad\n\nWith MATA, developers are not supposed to create and edit dashboards directly within Grafana.\n\nInstead, they should use the [Explore][explore] feature and then exporting their JSON into their\nMATA local workspace. They shall then give it a custom `uid` and produce a new build.\n\nThey should do so whenever they need to change a dashboard (or create a new one).\n\nIn normal circumstances, dashboards in any folder that is not **Scratch** should not be editable\nanyway.\n\nThat is what **Scratch** is for: this is the only place where you can create, edit and _save_ your\ndashboards directly within Grafana. This is a convenient way to play with Grafana UI and be able\nto save your dashboards bypassing the formal MATA dashboard development process.\n\nOnly one recommendation: **Make sure you DON'T add the `id` field** when committing a dashboard.\nThis could mess up with Grafana dashboard provisioning mechanism. This field is added automatically\nwhen you create a dashboard within Grafana and save it (presumably you would do this in the\n**Scratch** folder). In this case, when you export the JSON to your local MATA repository, please\nmake sure you strip off this `id` field before committing such dashboard. Please note that you still\nneed to add a human-readable `uid` field.\n\n## Variables\n\nWhen formally developing a dashboard for MATA, there is **ONE IMPORTANT RULE**, which is: **you\nalways have to add the two variables _Environment_ and _Hub ID_ to EVERY dashboard and you must\nadd them as filters to ALL your Prometheus queries**.\n\nThis applies to any dashboard that has to do with the GeoVS product itself. Non-GeoVS dashboards or\nnon-standard dashboards might have different needs and therefore can bypass this rule.\n\nThis page that you are reading is, itself, a dashboard. As you can see above, it does contain the\ntwo variables and, if you use the Explore feature, you can have a look at how they are defined. Such\ndefinition is common to ALL MATA dashboards. Therefore this can serve as a template dashboard for\nyou to use to design new dashboards. This way you wouldn't have to go through the boring process or\nredefining the two variables. Remember that you need to add the following filters to all queries in\nyour dashboard:\n\n* <tt>geovs_hub_id = &#0036;hubid</tt>\n* <tt>geovs_environment = &#0036;environment</tt>\n\nPlease note that the variable definition in this dashboard uses the metric `process_uptime_seconds`\njust as a convention. This is enough generic: it is added by Spring Actuator to any Java module\nusing our default monitoring configuration. Feel free to change it if you think a better metric\nwould be more appropriate to your dashboard. In any case, the result would (and shall!) still be the\nsame e.g. the list of all environments and, within each, the list of all hub servers.\n\nThe following is an example of how variables affect the dashboard view. Try switching the variable\nin the above dropdown menus. You will see these values change:\n\n* **Environment:** $environment\n* **Hub ID:** $hubid\n\n[explore]: https://grafana.com/docs/grafana/latest/explore/",
+        "mode": "markdown"
+      },
+      "pluginVersion": "10.1.5",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "MataPrometheus"
+          },
+          "expr": "",
+          "instant": false,
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "MATA Dashboard Development",
+      "type": "text"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "Abbie",
+          "value": "Abbie"
+        },
+        "definition": "label_values(process_uptime_seconds,geovs_environment)",
+        "description": "The GeoVS Environment",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Environment",
+        "multi": false,
+        "name": "environment",
+        "options": [],
+        "query": {
+          "query": "label_values(process_uptime_seconds,geovs_environment)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "NCC-1",
+          "value": "NCC-1"
+        },
+        "definition": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+        "description": "GeoVS Hub that is producing metrics relevant to this dashboard",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Hub ID",
+        "multi": false,
+        "name": "hubid",
+        "options": [],
+        "query": {
+          "query": "label_values(process_uptime_seconds{geovs_environment=\"$environment\"},geovs_hub_id)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "",
+  "title": "MATA Dashboard Development",
+  "uid": "MataDashboardDevelopment",
+  "version": 2,
+  "weekStart": ""
+}

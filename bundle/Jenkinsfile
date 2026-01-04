@@ -1,0 +1,81 @@
+def BUNDLE_SERVER = '192.168.10.70'
+def MATA_ITERATION = 'sparrow' // see docs: MATA iterations
+def DOCKER_REGISTRY = 'vmregistry.srt-development.network'
+
+def DESCRIPTION_ARCHIVE = '''\
+  |Archive bundle on Jenkins.
+  |
+  |**PLEASE DO NOT USE THIS OPTION** unless there's no other choice (or yoiu need to test
+  |changes to the bundle process).
+  |
+  |You will need to manually delete any build from jenkins' built-in node when you are done
+  |as space on the build server is limited.
+'''.stripMargin().stripIndent()
+
+pipeline {
+  agent {
+    dockerfile {
+      dir 'build/jenkins/agents/bundle'
+    }
+  }
+
+  parameters {
+    booleanParam(
+      name: 'COPY_TO_LOCAL_SERVER',
+      defaultValue: false,
+      description: 'Copy bundle to local bundle server that is hosted inside of the Cardiff network.'
+    )
+    booleanParam(
+      name: 'ARCHIVE',
+      defaultValue: false,
+      description: DESCRIPTION_ARCHIVE
+    )
+  }
+
+  environment {
+    SSH_KEY = credentials('GeoVS-Deployment-Bundle-Key')
+  }
+
+  stages {
+    stage("Generate") {
+      steps {
+        script {
+          buildAuthor = currentBuild.getBuildCauses()[0].shortDescription + ' / ' +
+            currentBuild.getBuildCauses()[0].userId
+          bundleFilename = 'mata-' + env.BUILD_NUMBER + '.run'
+        }
+        sh """
+          bundle/generate-bundle.sh \
+            --iteration ${MATA_ITERATION} \
+            --version $BUILD_NUMBER \
+            --branch $GIT_BRANCH \
+            --commit $GIT_COMMIT \
+            --author "${buildAuthor}" \
+            --output-file ${bundleFilename} \
+            --registry ${DOCKER_REGISTRY}
+        """
+      }
+    }
+
+    stage("Upload") {
+      when {
+        expression { params.COPY_TO_LOCAL_SERVER }
+      }
+      steps {
+        script {
+          scpTarget = env.SSH_KEY_USR + '@' + BUNDLE_SERVER + ':/deploy/mata/' + MATA_ITERATION + '/'
+        }
+        sh 'scp -o StrictHostKeyChecking=no -i "$SSH_KEY" ' + bundleFilename + ' ' + scpTarget
+      }
+    }
+
+    stage("Archive") {
+      when {
+        expression { params.ARCHIVE }
+      }
+      steps {
+        archiveArtifacts bundleFilename
+      }
+    }
+  }
+}

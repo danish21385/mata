@@ -1,0 +1,9 @@
+deploy/profiles
+deploy/bom.env
+deploy/defaults.env
+tools
+conf
+compose.yaml
+up
+down
+README.md

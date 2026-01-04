@@ -1,0 +1,11 @@
+groups:
+  - name: default
+    rules:
+      - alert: OOMEvents
+        expr: increase(node_vmstat_oom_kill[24h]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "OOM Events observed"
+          description: "Host {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }} has triggered the OOM killer 
+            {{ printf \"%.0f\" $value }} times in the last 24h."

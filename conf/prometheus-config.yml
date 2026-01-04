@@ -1,0 +1,51 @@
+global:
+  scrape_interval: 15s # Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every... The default is every 1 minute.
+  # scrape_timeout is set to the global default (10s).
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+      - targets:
+        - alertmanager:9093
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  - /etc/prometheus/rule-files/*.yml
+
+# metrics_path defaults to '/metrics'
+# scheme defaults to 'http'.
+scrape_configs:
+
+  ### File-based Service Discovery
+  - job_name: 'site-default'
+    tls_config:
+      insecure_skip_verify: true
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/file_sd/*.json
+          - /etc/prometheus/file_sd/*.yaml
+          - /etc/prometheus/file_sd/*.yml
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [__meta_discovery_path]
+        target_label: __metrics_path__ # change metrics path
+        regex: (.+) # only if non-empty
+      - source_labels: [__meta_discovery_scheme]
+        target_label: __scheme__ # change scheme
+        regex: (.+) # only if non-empty
+      - source_labels: [__meta_discovery_interval]
+        target_label: __scrape_interval__
+        regex: (.+) # only if non-empty
+
+  # Add HTTP service discoverer
+  - job_name: 'http-sd'
+    tls_config:
+      ca_file: /run/secrets/ca.crt
+    http_sd_configs:
+      # MATA HTTP Discoverer
+      - url: "http://mata-http-discoverer:8080"
+        refresh_interval: 1m
+
+  ### NO OTHER SCRAPE CONFIG IS DEFINED HERE. EVERYTHING NEEDS TO GO THROUGH FILE-BASED OR HTTP DISCOVERY!

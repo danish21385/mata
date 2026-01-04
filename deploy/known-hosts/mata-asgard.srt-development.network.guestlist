@@ -1,0 +1,156 @@
+{
+  "defaults": {
+    "environment": "Abbie",
+    "pool": "DEV-Pool",
+    "site": "Cardiff"
+  },
+  "guestlist": {
+    "abbie-rcc1": {
+      "hostname": "abbie-rcc1.srt-development.network",
+      "role": "RCC",
+      "hub-id": "RCC-1"
+    },
+    "abbie-rcc2": {
+      "hostname": "abbie-rcc2.srt-development.network",
+      "role": "RCC",
+      "hub-id": "RCC-2"
+    },
+    "abbie-ndc1": {
+      "hostname": "abbie-ndc1.srt-development.network",
+      "role": "NDC",
+      "hub-id": "NDC-1"
+    },
+    "abbie-ndc2": {
+      "hostname": "abbie-ndc2.srt-development.network",
+      "role": "NDC",
+      "hub-id": "NDC-2"
+    },
+    "abbie-ncc1": {
+      "hostname": "abbie-ncc1.srt-development.network",
+      "role": "NCC",
+      "hub-id": "NCC-1"
+    },
+    "abbie-ncc2": {
+      "hostname": "abbie-ncc2.srt-development.network",
+      "role": "NCC",
+      "hub-id": "NCC-2"
+    },
+    "zeus-rcc1": {
+      "hostname": "zeus-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Zeus",
+      "hub-id": "RCC-1"
+    },
+    "zeus-ndc1": {
+      "hostname": "zeus-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Zeus",
+      "hub-id": "NDC-1"
+    },
+    "zeus-ndc2": {
+      "hostname": "zeus-ndc2.srt-development.network",
+      "role": "NDC",
+      "environment": "Zeus",
+      "hub-id": "NDC-2"
+    },
+    "zeus-ncc1": {
+      "hostname": "zeus-ncc1.srt-development.network",
+      "role": "NCC",
+      "environment": "Zeus",
+      "hub-id": "NCC-1"
+    },
+    "gale-rcc1": {
+      "hostname": "gale-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Gale",
+      "hub-id": "RCC-1"
+    },
+    "gale-ndc1": {
+      "hostname": "gale-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Gale",
+      "hub-id": "NDC-1"
+    },
+    "gale-ncc1": {
+      "hostname": "gale-ncc1.srt-development.network",
+      "role": "NCC",
+      "environment": "Gale",
+      "hub-id": "NCC-1"
+    },
+    "earth-ndc1": {
+      "hostname": "earth-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Earth",
+      "hub-id": "NDC-1"
+    },
+    "earth-rcc1": {
+      "hostname": "earth-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Earth",
+      "hub-id": "RCC-1"
+    },
+    "mars-ndc1": {
+      "hostname": "mars-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Mars",
+      "hub-id": "NDC-1"
+    },
+    "mars-rcc1": {
+      "hostname": "mars-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Mars",
+      "hub-id": "RCC-1"
+    },
+    "venus-ndc1": {
+      "hostname": "venus-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Venus",
+      "hub-id": "NDC-1"
+    },
+    "venus-rcc1": {
+      "hostname": "venus-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Venus",
+      "hub-id": "RCC-1"
+    },    
+    "mercury-ndc1": {
+      "hostname": "mercury-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Mercury",
+      "hub-id": "NDC-1"
+    },
+    "mercury-rcc1": {
+      "hostname": "mercury-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Mercury",
+      "hub-id": "RCC-1"
+    },
+    "jupiter-ndc1": {
+      "hostname": "jupiter-ndc1.srt-development.network",
+      "role": "NDC",
+      "environment": "Jupiter",
+      "hub-id": "NDC-1"
+    },
+    "jupiter-rcc1": {
+      "hostname": "jupiter-rcc1.srt-development.network",
+      "role": "RCC",
+      "environment": "Jupiter",
+      "hub-id": "RCC-1"
+    },
+    "mata": {
+      "hostname": "mata.srt-development.network",
+      "role": "MATA",
+      "environment": "Universal"
+    },
+    "mata-asgard": {
+      "hostname": "mata-asgard.srt-development.network",
+      "role": "MATA",
+      "environment": "Universal"
+    },
+    "dev-node-red": {
+      "hostname": "10.11.10.132",
+      "role": "NODE_RED",
+      "environment": "Universal"
+    }
+  }
+}

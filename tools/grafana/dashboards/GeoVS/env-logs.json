@@ -1,0 +1,217 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "A dashboard able to represent raw logs for all defined environments and all exported jobs types",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 4,
+      "panels": [],
+      "title": "Important Filter Tags",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "MataLoki"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "> ##### Main tags for using the filter tool:  \n> * ***container_name*** - to view a particular container's logs (Jobs: mata, geovs)\n> * ***compose_service*** - to view logs for a replicated compose service (Jobs: mata, geovs)\n> * ***filename*** - to view /var/log/ file contents (Job: logs)\n> * ***unit*** - to view journald output per service unit (Job: journal)\n> ###### *Keep in mind that if a container/unit/log has not had any entries logged to it within the search timeframe, the corresponding tag will not be present in available filters. If so try to expand the search timeframe*\n",
+        "mode": "markdown"
+      },
+      "pluginVersion": "11.0.0",
+      "type": "text"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 5,
+      "panels": [],
+      "title": "Raw Logs",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "MataLoki"
+      },
+      "description": "Raw logs panel able to represent the variable+filter queries",
+      "gridPos": {
+        "h": 30,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "id": 1,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": true,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "MataLoki"
+          },
+          "editorMode": "code",
+          "expr": "{geovs_environment=\"$environment\", geovs_hub_id=\"$hubid\", job=\"$job\"}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "type": "logs"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "MataLoki"
+        },
+        "definition": "",
+        "description": "Environment to query",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Environment",
+        "multi": false,
+        "name": "environment",
+        "options": [],
+        "query": {
+          "label": "geovs_environment",
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "stream": "",
+          "type": 1
+        },
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "MataLoki"
+        },
+        "definition": "",
+        "description": "Hub ID/Host to query within the selected Environment",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Hub ID",
+        "multi": false,
+        "name": "hubid",
+        "options": [],
+        "query": {
+          "label": "geovs_hub_id",
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "stream": "{geovs_environment=\"$environment\"}",
+          "type": 1
+        },
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "MataLoki"
+        },
+        "definition": "",
+        "description": "geovs/mata - docker-compose projects || logs - tail /var/log/ files || journal - view journal unit logs",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Job Type",
+        "multi": false,
+        "name": "job",
+        "options": [],
+        "query": {
+          "label": "job",
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "stream": "{geovs_hub_id=\"$hubid\"}",
+          "type": 1
+        },
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "datasource": {
+          "type": "loki",
+          "uid": "MataLoki"
+        },
+        "description": "container_name - Job Type: geovs/mata || compose_service - Job Type: geovs/mata || filename  - Job Type: logs || unit - Job Type: journal",
+        "filters": [],
+        "hide": 0,
+        "label": "Filter",
+        "name": "filter",
+        "skipUrlSync": false,
+        "type": "adhoc"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "timeRangeUpdatedDuringEditOrView": false,
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Environment Logs",
+  "uid": "EnvironmentLogs",
+  "version": 1,
+  "weekStart": ""
+}

@@ -1,0 +1,24 @@
+
+groups:
+  - name: default
+    rules:
+      # Alert on synchronization
+      - alert: ReplicationDesync
+        expr: geovs_target_replication_percent_sync < 95
+        for: 6h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Targets are not synchronized"
+          description: "Hub {{ $labels.geovs_hubid }} has fallen under 95% synchronization
+            with {{ $labels.remote_hub_id }} on {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."
+
+      - alert: LiveReplication
+        expr: geovs_target_replication_live_active < 1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Live replication of targets is not active"
+          description: "Hub {{ $labels.geovs_hubid }} has lost contact with {{ $labels.remote_hub_id }} on 
+            {{ $labels.geovs_environment }} {{ $labels.geovs_hub_id }}."
